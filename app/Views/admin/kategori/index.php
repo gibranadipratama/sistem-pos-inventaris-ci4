@@ -44,27 +44,6 @@
                                 </form>
                             </td>
                         </tr>
-
-                        <!-- Modal Edit Kategori -->
-                        <div class="modal fade" id="modalEdit<?= $kat['id_kategori'] ?>" tabindex="-1">
-                            <div class="modal-dialog">
-                                <form action="<?= url_to('admin.kategori.update', $kat['id_kategori']) ?>" method="post" class="modal-content">
-                                    <?= csrf_field() ?>
-                                    <div class="modal-header">
-                                        <h5 class="modal-title">Edit Kategori</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <label class="form-label">Nama Kategori</label>
-                                        <input type="text" name="nama_kategori" class="form-control" value="<?= esc($kat['nama_kategori']) ?>" required>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                                        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
@@ -73,14 +52,37 @@
     </div>
 </div>
 
-<!-- Modal Tambah Kategori -->
-<div class="modal fade" id="modalTambahKategori" tabindex="-1">
+<!-- Modal Edit Kategori (Dipindahkan ke luar tabel & .table-responsive) -->
+<?php foreach ($categories as $kat) : ?>
+<div class="modal fade" id="modalEdit<?= $kat['id_kategori'] ?>" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
-        <form action="<?= url_to('admin.kategori.store') ?>" method="post" class="modal-content">
+        <form action="<?= url_to('admin.kategori.update', $kat['id_kategori']) ?>" method="post" class="modal-content bg-white">
+            <?= csrf_field() ?>
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Kategori</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label">Nama Kategori</label>
+                <input type="text" name="nama_kategori" class="form-control" value="<?= esc($kat['nama_kategori']) ?>" required>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+<?php endforeach; ?>
+
+<!-- Modal Tambah Kategori -->
+<div class="modal fade" id="modalTambahKategori" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form action="<?= url_to('admin.kategori.store') ?>" method="post" class="modal-content bg-white">
             <?= csrf_field() ?>
             <div class="modal-header">
                 <h5 class="modal-title">Tambah Kategori Baru</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <label class="form-label">Nama Kategori</label>
