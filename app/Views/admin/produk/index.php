@@ -68,53 +68,6 @@
                                 </form>
                             </td>
                         </tr>
-
-                        <!-- Modal Edit Produk -->
-                        <div class="modal fade" id="modalEditProduk<?= $prd['id_produk'] ?>" tabindex="-1">
-                            <div class="modal-dialog">
-                                <form action="<?= url_to('admin.produk.update', $prd['id_produk']) ?>" method="post" class="modal-content">
-                                    <?= csrf_field() ?>
-                                    <div class="modal-header">
-                                        <h5 class="modal-title">Edit Produk & Update Stok</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <div class="mb-3">
-                                            <label class="form-label">Kode Produk</label>
-                                            <input type="text" name="kode_produk" class="form-control" value="<?= esc($prd['kode_produk']) ?>" readonly>
-                                        </div>
-                                        <div class="mb-3">
-                                            <label class="form-label">Kategori</label>
-                                            <select name="id_kategori" class="form-select" required>
-                                                <?php foreach ($categories as $kat) : ?>
-                                                    <option value="<?= $kat['id_kategori'] ?>" <?= $kat['id_kategori'] == $prd['id_kategori'] ? 'selected' : '' ?>>
-                                                        <?= esc($kat['nama_kategori']) ?>
-                                                    </option>
-                                                <?php endforeach; ?>
-                                            </select>
-                                        </div>
-                                        <div class="mb-3">
-                                            <label class="form-label">Nama Produk</label>
-                                            <input type="text" name="nama_produk" class="form-control" value="<?= esc($prd['nama_produk']) ?>" required>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-md-6 mb-3">
-                                                <label class="form-label">Harga Jual (Rp)</label>
-                                                <input type="number" name="harga_jual" class="form-control" value="<?= (int)$prd['harga_jual'] ?>" min="1" required>
-                                            </div>
-                                            <div class="col-md-6 mb-3">
-                                                <label class="form-label">Stok</label>
-                                                <input type="number" name="stok" class="form-control" value="<?= esc($prd['stok']) ?>" min="0" required>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                                        <button type="submit" class="btn btn-primary">Update Produk</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
@@ -123,14 +76,63 @@
     </div>
 </div>
 
-<!-- Modal Tambah Produk -->
-<div class="modal fade" id="modalTambahProduk" tabindex="-1">
+<!-- Modal Edit Produk (Dipindahkan ke luar tabel & .table-responsive) -->
+<?php foreach ($products as $prd) : ?>
+<div class="modal fade" id="modalEditProduk<?= $prd['id_produk'] ?>" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
-        <form action="<?= url_to('admin.produk.store') ?>" method="post" class="modal-content">
+        <form action="<?= url_to('admin.produk.update', $prd['id_produk']) ?>" method="post" class="modal-content bg-white">
+            <?= csrf_field() ?>
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Produk &amp; Update Stok</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Kode Produk</label>
+                    <input type="text" name="kode_produk" class="form-control" value="<?= esc($prd['kode_produk']) ?>" readonly>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Kategori</label>
+                    <select name="id_kategori" class="form-select" required>
+                        <?php foreach ($categories as $kat) : ?>
+                            <option value="<?= $kat['id_kategori'] ?>" <?= $kat['id_kategori'] == $prd['id_kategori'] ? 'selected' : '' ?>>
+                                <?= esc($kat['nama_kategori']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Nama Produk</label>
+                    <input type="text" name="nama_produk" class="form-control" value="<?= esc($prd['nama_produk']) ?>" required>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Harga Jual (Rp)</label>
+                        <input type="number" name="harga_jual" class="form-control" value="<?= (int)$prd['harga_jual'] ?>" min="1" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Stok</label>
+                        <input type="number" name="stok" class="form-control" value="<?= esc($prd['stok']) ?>" min="0" required>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary">Update Produk</button>
+            </div>
+        </form>
+    </div>
+</div>
+<?php endforeach; ?>
+
+<!-- Modal Tambah Produk -->
+<div class="modal fade" id="modalTambahProduk" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form action="<?= url_to('admin.produk.store') ?>" method="post" class="modal-content bg-white">
             <?= csrf_field() ?>
             <div class="modal-header">
                 <h5 class="modal-title">Tambah Produk Baru</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">
