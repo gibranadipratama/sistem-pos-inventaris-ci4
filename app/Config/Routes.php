@@ -27,9 +27,8 @@ $routes->group('', static function ($routes) {
 
 // =========================================================================
 // MODUL ADMIN / OWNER (Namespace: App\Controllers\Admin)
-// Catatan: Aktifkan 'filter' => 'auth:admin' setelah AuthFilter selesai dibuat Danar
 // =========================================================================
-$routes->group('admin', ['namespace' => 'App\Controllers\Admin' /*, 'filter' => 'auth:admin' */], static function ($routes) {
+$routes->group('admin', ['namespace' => 'App\Controllers\Admin' , 'filter' => 'auth:admin'], static function ($routes) {
     
     // Dashboard Laporan Penjualan (Damar & Frilliant)
     $routes->get('dashboard', 'DashboardController::index', ['as' => 'admin.dashboard']);
@@ -61,9 +60,8 @@ $routes->group('admin', ['namespace' => 'App\Controllers\Admin' /*, 'filter' => 
 
 // =========================================================================
 // MODUL KASIR (Namespace: App\Controllers\Kasir)
-// Catatan: Aktifkan 'filter' => 'auth:kasir' setelah AuthFilter selesai dibuat Danar
 // =========================================================================
-$routes->group('kasir', ['namespace' => 'App\Controllers\Kasir' /*, 'filter' => 'auth:kasir' */], static function ($routes) {
+$routes->group('kasir', ['namespace' => 'App\Controllers\Kasir' , 'filter' => 'auth:kasir,admin' ], static function ($routes) {
     
     // Halaman Transaksi Penjualan Kasir (Damar & Frilliant)
     $routes->get('transaksi', 'TransactionController::index', ['as' => 'kasir.transaksi']);
