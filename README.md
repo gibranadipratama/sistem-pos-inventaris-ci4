@@ -1,69 +1,133 @@
-# CodeIgniter 4 Application Starter
+# Sistem Informasi POS & Manajemen Inventaris — Dipikir Karo Ngopi (DKN)
 
-## What is CodeIgniter?
+Aplikasi _Point of Sale_ (POS) dan manajemen inventaris berbasis web yang dibangun menggunakan **CodeIgniter 4** dan **MySQL** untuk studi kasus **Kedai Kopi Dipikir Karo Ngopi**.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+## Fitur Utama
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+- **Autentikasi & Otorisasi Peran (RBAC)**
+  - Login & Register akun pengguna berbasis _session_.
+  - Proteksi rute otomatis menggunakan `AuthFilter` (`app/Filters/AuthFilter.php`):
+    - Role **`admin`**: Akses penuh ke `/admin/*` (Dashboard, Kategori, Produk & Stok, Manajemen User) serta mode kasir (`/kasir/transaksi`).
+    - Role **`kasir`**: Akses khusus operasional penjualan di `/kasir/*` (Transaksi, Riwayat, Cetak Struk).
+- **Dashboard Admin / Owner**
+  - Ringkasan omzet harian, omzet bulanan, dan jumlah transaksi hari ini.
+  - Grafik pendapatan 7 hari terakhir dan daftar peringatan stok menipis (≤ 5).
+- **Manajemen Data Master (CRUD)**
+  - Kategori Produk (`/admin/kategori`)
+  - Produk & Stok (`/admin/produk`)
+  - Akun Pengguna (`/admin/users`)
+- **Transaksi Kasir & Pemotongan Stok Otomatis**
+  - Keranjang pesanan interaktif dengan perhitungan total dan kembalian _real-time_.
+  - Validasi stok, keranjang kosong, dan kecukupan pembayaran tunai.
+  - Penyimpanan aman menggunakan _database transaction_ (`$db->transStart()` & `$db->transComplete()`).
+  - Pengurangan stok otomatis di tabel `products` setiap transaksi berhasil.
+- **Riwayat Transaksi & Cetak Struk Thermal 58mm**
+  - Daftar riwayat penjualan (`/kasir/riwayat`) lengkap dengan pencarian nomor struk/kasir.
+  - Format cetak struk thermal 58mm berbasis CSS `@media print` (`/kasir/transaksi/struk/(:num)`).
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+## Teknologi yang Digunakan
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+- **Backend:** PHP 8.x (ekstensi aktif: `intl`, `mbstring`, `mysqli`), CodeIgniter 4
+- **Database:** MySQL / MariaDB (`db_pos_dkn`)
+- **Frontend:** HTML5, CSS3, Bootstrap, JavaScript
+- **Dependency Manager:** Composer
 
-## Installation & updates
+## Struktur Direktori Utama
 
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
+```text
+app/
+├── Config/              # Konfigurasi rute (Routes.php), filter, dan database
+├── Controllers/
+│   ├── Admin/           # CategoryController, DashboardController, ProductController, UserController
+│   ├── Kasir/           # TransactionController
+│   ├── AuthController.php
+│   └── BaseController.php
+├── Database/
+│   ├── Migrations/      # 5 file migrasi tabel relasional
+│   └── Seeds/           # InitialSeeder.php
+├── Filters/
+│   └── AuthFilter.php   # Middleware autentikasi & RBAC
+├── Models/              # UserModel, CategoryModel, ProductModel, TransactionModel, TransactionDetailModel
+└── Views/
+    ├── admin/           # dashboard.php, kategori/, produk/, user/
+    ├── auth/            # login.php, register.php
+    ├── kasir/           # transaksi.php, riwayat.php, cetak_struk.php
+    └── layouts/         # layout_admin.php, layout_kasir.php
 
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
+```
 
-## Setup
+## Instalasi & Menjalankan di Lokal
 
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
+1. **Clone repositori**
 
-## Important Change with index.php
+   ```bash
+   git clone https://github.com/gibranadipratama/sistem-pos-inventaris-ci4.git
+   cd sistem-pos-inventaris-ci4
+   ```
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+2. **Install dependensi**
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+   ```bash
+   composer install
+   ```
 
-**Please** read the user guide for a better explanation of how CI4 works!
+3. **Konfigurasi file `.env`**
+   Salin `env.example` menjadi `.env`, lalu sesuaikan konfigurasi berikut:
 
-## Repository Management
+   ```ini
+   CI_ENVIRONMENT = development
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+   app.baseURL = 'http://localhost:8080/'
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+   database.default.hostname = localhost
+   database.default.database = db_pos_dkn
+   database.default.username = root
+   database.default.password =
+   database.default.DBDriver = MySQLi
+   database.default.port = 3306
+   ```
 
-## Server Requirements
+4. **Buat database, jalankan migrasi & seeder**
+   Buat database kosong bernama `db_pos_dkn` di MySQL/phpMyAdmin, lalu jalankan:
 
-PHP version 8.2 or higher is required, with the following extensions installed:
+   ```bash
+   php spark migrate
+   php spark db:seed InitialSeeder
+   ```
 
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
+5. **Jalankan server pengembangan**
+   ```bash
+   php spark serve
+   ```
+   Buka `http://localhost:8080/` di browser.
 
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - The end of life date for PHP 8.1 was December 31, 2025.
-> - If you are still using below PHP 8.2, you should upgrade immediately.
-> - The end of life date for PHP 8.2 will be December 31, 2026.
+## Akun Demo (Default)
 
-Additionally, make sure that the following extensions are enabled in your PHP:
+Setelah menjalankan `php spark db:seed InitialSeeder`, gunakan akun berikut untuk masuk:
 
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+| Role              | Username | Password   |
+| :---------------- | :------- | :--------- |
+| **Admin / Owner** | `admin`  | `admin123` |
+| **Kasir**         | `kasir`  | `kasir123` |
+
+## Konfigurasi Produksi (_Deployment_)
+
+Sebelum diunggah ke server produksi:
+
+- Ubah `CI_ENVIRONMENT = production` pada berkas `.env` agar _debug toolbar_ nonaktif.
+- Sesuaikan `app.baseURL` ke domain/URL aktif serta kredensial database produksi.
+- Pastikan _document root_ mengarah ke folder `public/` (atau sesuaikan `index.php` dan `.htaccess` untuk _shared hosting_).
+- Pastikan direktori `writable/` memiliki izin tulis (_writable_).
+
+## Tim Pengembang — Kelompok 3
+
+Program Studi Teknik Informatika, **Institut Widya Pratama Pekalongan**  
+Dosen Pengampu: **Taufikqurrohman, M.Kom**
+
+| No  | NIM         | Nama Lengkap             | Peran                  |
+| :-: | :---------- | :----------------------- | :--------------------- |
+|  1  | 25.240.0009 | Gibran Adi Pratama       | Ketua / System Analyst |
+|  2  | 25.240.0032 | Damar Jati Sufajar       | Backend Dev 1          |
+|  3  | 25.240.0070 | Danar Rahman Darmawan    | Backend Dev 2          |
+|  4  | 25.240.0018 | Muhammad Frilliant Ilyas | Frontend Dev 1         |
+|  5  | 25.240.0055 | Agiel Prasetyo           | Frontend Dev 2         |
